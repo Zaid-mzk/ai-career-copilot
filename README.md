@@ -134,9 +134,3 @@ Add a project screenshot at `docs/screenshot.png` to display it here:
 
 ![Dashboard screenshot placeholder](docs/screenshot.png)
 
-## Limitations and possible next steps
-
-- Analysis is based on a typed career goal; there is no separate job-description input or JD-matching flow.
-- There is no password-reset or email-verification flow.
-- Request rate limiting is not implemented.
-- The health endpoint checks function availability only, not downstream services.
