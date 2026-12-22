@@ -130,7 +130,7 @@ python migrate_passwords.py
 
 ## Screenshot
 
-Add a project screenshot at `docs/screenshot.png` to display it here:
+![Dashboard Screenshot](docs/screenshot.png)
 
-![Dashboard screenshot placeholder](docs/screenshot.png)
+![Dashboard Screenshot 2](docs/screenshot2.png)
 
