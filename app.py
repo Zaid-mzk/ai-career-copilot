@@ -8,8 +8,8 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from ai import analyze_resume
 from db import Base, SessionLocal, engine
 from models import Reports, User
+from pypdf import PdfReader
 from security import hash_password, verify_password
-import PyPDF2
 import docx
 
 
@@ -24,8 +24,6 @@ if not app.secret_key:
     raise RuntimeError("FLASK_SECRET_KEY must be set in the environment or .env file")
 app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_SIZE
 
-Base.metadata.create_all(bind=engine)
-
 
 @app.errorhandler(RequestEntityTooLarge)
 def handle_request_too_large(_error):
@@ -36,6 +34,11 @@ def handle_request_too_large(_error):
         user=session["user"],
         result={"error": "Request too large. Resume files must be 5 MB or smaller."},
     ), _error.code or 413
+
+
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}, 200
 
 
 @app.route("/")
@@ -117,7 +120,7 @@ def dashboard():
                     result = {"error": "Please upload a PDF or DOCX resume."}
                 elif extension == ".pdf":
                     try:
-                        pdf_reader = PyPDF2.PdfReader(file)
+                        pdf_reader = PdfReader(file)
                         resume_text = "".join(
                             page.extract_text() or "" for page in pdf_reader.pages
                         )
@@ -199,4 +202,5 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    Base.metadata.create_all(bind=engine)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)), debug=False)

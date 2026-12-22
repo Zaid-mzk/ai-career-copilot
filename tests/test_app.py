@@ -1,15 +1,18 @@
 import io
+import os
 import unittest
 from unittest.mock import patch
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
 from werkzeug.security import check_password_hash
+from sqlalchemy.pool import StaticPool
 
-import db
-
-with patch.object(db.Base.metadata, "create_all"):
+with patch.dict(os.environ, {
+    "FLASK_SECRET_KEY": "test-only-secret",
+    "DATABASE_URL": "mysql+pymysql://localhost/test",
+}):
+    import db
     import app as app_module
 
 from migrate_passwords import migrate_passwords
@@ -67,6 +70,16 @@ class CareerCopilotTests(unittest.TestCase):
     def authenticate_client(self):
         with self.client.session_transaction() as user_session:
             user_session["user"] = "person@example.com"
+
+    def test_healthz_returns_ok_without_database_or_ai_calls(self):
+        with patch.object(app_module, "SessionLocal") as session_factory:
+            with patch.object(app_module, "analyze_resume") as analyze_resume:
+                response = self.client.get("/healthz")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"status": "ok"})
+        session_factory.assert_not_called()
+        analyze_resume.assert_not_called()
 
     def test_signup_hashes_password_and_closes_session(self):
         session_count = len(TrackingSession.instances)
