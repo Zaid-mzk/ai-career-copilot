@@ -1,23 +1,31 @@
 {% extends "base.html" %}
-
 {% block content %}
 
 <div class="auth-container">
-    <div class="auth-card">
-        <h2>Create Account</h2>
-        <p class="sub-text">
-            Start your AI Career Journey
-        </p>
-        <form method="post">
-            <input type="email" name="email" placeholder="Enter your email">
-            <input type="password" name="password" placeholder="Create a password">
-            <p class="sub-text">Use atleast 6 characters</p>
-            <button type="submit">Sign up</button>
+    <section class="auth-card">
+        <span class="brand-mark auth-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.5 14.4 9.6 20.5 12l-6.1 2.4L12 20.5l-2.4-6.1L3.5 12l6.1-2.4L12 3.5Z" fill="currentColor"/>
+                <circle cx="18.5" cy="5.5" r="1.5" fill="currentColor"/>
+            </svg>
+        </span>
+        <p class="eyebrow">AI CAREER COPILOT</p>
+        <h1>Create Account</h1>
+        <p class="sub-text">Start building a clearer path to your next opportunity.</p>
+
+        <form method="post" class="auth-form">
+            <label class="field-label" for="email">Email address</label>
+            <input id="email" class="text-input" type="email" name="email" placeholder="you@example.com">
+
+            <label class="field-label" for="password">Password</label>
+            <input id="password" class="text-input" type="password" name="password" placeholder="Create a password">
+            <p class="field-hint password-hint">Use at least 6 characters.</p>
+
+            <button class="button button-primary auth-submit" type="submit">Sign up</button>
         </form>
-        <p class="switch-auth">
-            Already have an account? <a href="/login">Login</a>
-        </p>
-    </div>
+
+        <p class="switch-auth">Already have an account? <a href="/login">Login</a></p>
+    </section>
 </div>
 
 {% endblock %}

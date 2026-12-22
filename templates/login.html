@@ -2,27 +2,32 @@
 {% block content %}
 
 <div class="auth-container">
-    <div class="auth-card">
-        <h2>Welcome Back</h2>
-        <p class="sub-text">
-            Login to access your account
-        </p>
+    <section class="auth-card">
+        <span class="brand-mark auth-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.5 14.4 9.6 20.5 12l-6.1 2.4L12 20.5l-2.4-6.1L3.5 12l6.1-2.4L12 3.5Z" fill="currentColor"/>
+                <circle cx="18.5" cy="5.5" r="1.5" fill="currentColor"/>
+            </svg>
+        </span>
+        <p class="eyebrow">AI CAREER COPILOT</p>
+        <h1>Welcome Back</h1>
+        <p class="sub-text">Log in to pick up where your career journey left off.</p>
 
-        <form method="post">
-            <input type="email" name="email" placeholder="Enter your email">
-            <input type="password" name="password" placeholder="Enter your password">
-            <button type="submit">Login</button>
+        <form method="post" class="auth-form">
+            <label class="field-label" for="email">Email address</label>
+            <input id="email" class="text-input" type="email" name="email" placeholder="you@example.com">
+
+            <label class="field-label" for="password">Password</label>
+            <input id="password" class="text-input" type="password" name="password" placeholder="Enter your password">
+
+            <button class="button button-primary auth-submit" type="submit">Login</button>
         </form>
 
         <div class="auth-links">
-            <a href="#">Forgot password</a>
+            <a href="#">Forgot password?</a>
         </div>
-
-        <p class="switch-auth">
-            Don't have an account? <a href="/signup">Sign up</a>
-        </p>
-    </div>
+        <p class="switch-auth">Don’t have an account? <a href="/signup">Sign up</a></p>
+    </section>
 </div>
-
 
 {% endblock %}
