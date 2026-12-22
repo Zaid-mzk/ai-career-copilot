@@ -11,28 +11,28 @@
 
     <h3>Skills</h3>
     <ul>
-        {% for s in result.get("skills", []) %}
+        {% for s in r.result.get("skills", []) %}
         <li>{{ s }}</li>
         {% endfor %}
     </ul>
 
     <h3>Missing Skills</h3>
     <ul>
-        {% for s in result.get("missing_skills", []) %}
+        {% for s in r.result.get("missing_skills", []) %}
         <li>{{ s }}</li>
         {% endfor %}
     </ul>
 
     <h3>Roadmap</h3>
     <ul>
-        {% for s in result.get("Roadmap", []) %}
+        {% for s in r.result.get("roadmap", []) %}
         <li>{{ s }}</li>
         {% endfor %}
     </ul>
 
     <h3>Interview Questions</h3>
     <ul>
-        {% for s in result.get("interview_questions", []) %}
+        {% for s in r.result.get("interview_questions", []) %}
         <li>{{ s }}</li>
         {% endfor %}
     </ul>

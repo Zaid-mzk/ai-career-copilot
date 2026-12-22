@@ -113,7 +113,7 @@ def dashboard():
                 db = SessionLocal()
                 user = db.query(models.User).filter_by(email=session["user"]).first()
 
-                report = models.Report(
+                report = models.Reports(
                     user_id = user.id,
                     resume_text = resume_text,
                     result = json.dumps(result)
@@ -148,7 +148,7 @@ def history():
 
     for r in reports:
         try:
-            parsed_result = json.loads(r.results)
+            parsed_result = json.loads(r.result)
         except (json.JSONDecodeError, TypeError):
             parsed_result = {}
 
