@@ -1,76 +1,142 @@
 # AI Career Copilot
 
-**Live demo:** `https://<your-vercel-project>.vercel.app` (replace with your deployment URL)
+A Flask app that analyzes pasted or uploaded resumes against a target career role and returns Gemini-generated skills, gaps, roadmap steps, and interview questions.
 
-AI Career Copilot analyzes a resume against a career goal and returns tailored skills, skill gaps, a roadmap, and interview questions.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.1.3-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Vercel](https://img.shields.io/badge/Hosted_on-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
+
+**Live demo:** [ai-career-copilot-nine-omega.vercel.app](https://ai-career-copilot-nine-omega.vercel.app)
 
 ## Features
 
-- Resume analysis from pasted text or PDF/DOCX uploads
-- Gemini-powered career insights
-- User accounts and saved analysis history
-- Responsive dashboard with light/dark themes
-- In-memory upload processing with a 5 MB file limit
-- Database-independent `GET /healthz` endpoint
+- Sign up, log in, and log out; passwords are hashed.
+- Paste resume text or upload a PDF/DOCX file for in-memory extraction.
+- Analyze a resume against a typed career goal.
+- Receive Gemini-generated skills, missing skills, a roadmap, and interview questions.
+- Save and revisit analysis history.
+- Responsive dashboard with light/dark themes.
+- `GET /healthz` endpoint for a database-independent function check.
 
 ## Tech stack
 
-- Python, Flask, SQLAlchemy
-- Google Gemini via `google-genai`
-- MySQL/TiDB via PyMySQL
-- `pypdf` and `python-docx` for resume extraction
+| Component | Technology |
+| --- | --- |
+| Web app | Flask |
+| ORM | SQLAlchemy |
+| Database | MySQL-compatible TiDB via PyMySQL |
+| AI | Gemini via `google-genai` |
+| PDF extraction | `pypdf` |
+| DOCX extraction | `python-docx` |
+| Tests | pytest |
+| Deployment | Vercel Hobby |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser --> Flask[Flask routes]
+    Flask --> Extract[Resume extraction<br/>pypdf / python-docx]
+    Flask --> ORM[SQLAlchemy]
+    ORM --> DB[(TiDB / MySQL)]
+    Flask --> SDK[google-genai]
+    SDK --> Gemini[Gemini API]
+```
+
+Resume files are parsed from the uploaded file object in memory. The resulting text and career goal are sent to Gemini; user accounts and saved reports use SQLAlchemy and the configured MySQL/TiDB database.
 
 ## Local setup
 
-1. Use Python 3.10 or newer and install dependencies:
+Run these commands in Windows PowerShell. Replace the clone URL with your repository URL:
 
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
+```powershell
+$repoUrl = Read-Host "Enter your repository clone URL"
+git clone $repoUrl
+Set-Location AI_CAREER_COPILOT
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+notepad .env
+python app.py
+```
 
-2. Copy `.env.example` to `.env` and set `FLASK_SECRET_KEY`, `DATABASE_URL`, and `GEMINI_API_KEY`. Never commit `.env`.
-3. Start the app:
+Set the environment variables in `.env` before starting the app. When run directly, `app.py` creates missing tables and listens on `0.0.0.0`; the port defaults to `5000` and can be set with `PORT`. Open `http://localhost:5000`.
 
-   ```powershell
-   python app.py
-   ```
+## Environment variables
 
-When run directly, the app creates missing tables and listens on `0.0.0.0` using `PORT` (default `5000`). The health endpoint is available at `http://localhost:5000/healthz`.
+| Variable | Description |
+| --- | --- |
+| `FLASK_SECRET_KEY` | Secret used to sign Flask session cookies. Use a unique, randomly generated value. |
+| `DATABASE_URL` | Connection URL for the MySQL/TiDB database. Include required TLS options. |
+| `GEMINI_API_KEY` | API key used by the Gemini SDK. |
 
-## Deploy to Vercel Hobby
+Keep `.env` private and out of version control.
 
-1. Push the project to a Git repository and import it into Vercel.
-2. Keep the project root at the repository root. Vercel auto-detects the Flask app from `app.py` and `requirements.txt`; no `vercel.json` is needed.
-3. Add these environment variables in **Project Settings → Environment Variables** for each environment you deploy:
-   - `FLASK_SECRET_KEY` — a unique, randomly generated secret
-   - `DATABASE_URL` — the MySQL/TiDB connection URL, including any required TLS options
-   - `GEMINI_API_KEY` — your Gemini API key
-4. Ensure the database and tables already exist before deploying. The app does not create or migrate tables during Vercel imports. For an existing database, back it up and follow the schema/password migration notes below.
-5. Deploy, then check `https://<your-vercel-project>.vercel.app/healthz`. This endpoint confirms the function is responding; it intentionally does not test database or Gemini connectivity.
+## Tests
 
-Vercel's filesystem is not used for uploaded resumes: PDF and DOCX content is processed from the uploaded file object in memory. Keep the request within the configured 6 MB total limit.
+The test suite currently contains **9 tests**. It uses in-memory SQLite and does not call Gemini or the configured MySQL/TiDB database.
 
-## Existing database password migration
+```powershell
+python -m pytest tests -q
+```
 
-New passwords are stored as Werkzeug password hashes. Before deploying to an existing MySQL/TiDB database, back it up and expand the password column:
+## Deploy to Vercel
+
+1. Push the repository to Git and import it in Vercel. Keep `app.py` and `requirements.txt` at the project root; Vercel detects the Flask app without a `vercel.json`.
+2. In **Project Settings → Environment Variables**, configure `FLASK_SECRET_KEY`, `DATABASE_URL`, and `GEMINI_API_KEY` for the environments you use.
+3. Ensure the database and required tables exist before deploying. Table creation runs only when `python app.py` is started directly; Vercel imports the Flask app without running schema creation.
+4. Deploy and check `https://ai-career-copilot-nine-omega.vercel.app/healthz`.
+
+`/healthz` returns `{"status":"ok"}` when the function responds. It intentionally does not check database or Gemini connectivity. Resume uploads are limited to 5 MB per file, and the total request limit is 6 MB.
+
+For an existing database, back it up before widening the password column and migrating legacy plaintext passwords:
 
 ```sql
 ALTER TABLE users MODIFY COLUMN password VARCHAR(255);
 ```
 
-Then hash existing plaintext passwords:
-
 ```powershell
 python migrate_passwords.py
 ```
 
-The login flow also upgrades a legacy plaintext password after a successful login if the migration command has not yet been run.
+## Project structure
 
-## Tests
-
-Install pytest if it is not already available, then run the tests (they use in-memory SQLite and do not call Gemini or the configured database):
-
-```powershell
-python -m pip install pytest
-python -m pytest tests -q
+```text
+.
+├── ai.py
+├── app.py
+├── check_db.py
+├── db.py
+├── models.py
+├── security.py
+├── migrate_passwords.py
+├── requirements.txt
+├── requirements-dev.txt
+├── .env.example
+├── isrgrootx1.pem
+├── static/
+│   └── style.css
+├── templates/
+│   ├── base.html
+│   ├── dashboard.html
+│   ├── history.html
+│   ├── login.html
+│   └── signup.html
+└── tests/
+    └── test_app.py
 ```
+
+## Screenshot
+
+Add a project screenshot at `docs/screenshot.png` to display it here:
+
+![Dashboard screenshot placeholder](docs/screenshot.png)
+
+## Limitations and possible next steps
+
+- Analysis is based on a typed career goal; there is no separate job-description input or JD-matching flow.
+- There is no password-reset or email-verification flow.
+- Request rate limiting is not implemented.
+- The health endpoint checks function availability only, not downstream services.
